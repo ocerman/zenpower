@@ -34,6 +34,7 @@
 #include <linux/module.h>
 #include <linux/pci.h>
 #include <asm/amd_nb.h>
+#include <linux/version.h>
 
 MODULE_DESCRIPTION("AMD ZEN family CPU Sensors Driver");
 MODULE_AUTHOR("Ondrej Čerman");
@@ -544,6 +545,13 @@ static int zenpower_probe(struct pci_dev *pdev, const struct pci_device_id *id)
 	for (i = 0; i < 8; i++) {
 		data->ccd_visible[i] = false;
 	}
+
+	#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 14, 0)
+	u16 amd_pci_dev_to_node_id(struct pci_dev *pdev)
+	{
+		return PCI_SLOT(pdev->devfn) - AMD_NODE0_PCI_SLOT;
+	}
+	#endif
 
 	for (i = 0; i < amd_nb_num(); i++) {
 		misc = node_to_amd_nb(i)->misc;
