@@ -208,7 +208,7 @@ static unsigned int get_ccd_temp(struct zenpower_data *data, u32 ccd_addr)
 	return (regval & 0xfff) * 125 - 305000;
 }
 
-int static debug_addrs_arr[] = {
+static const int debug_addrs_arr[] = {
 	F17H_M01H_SVI + 0x8, F17H_M01H_SVI + 0xC, F17H_M01H_SVI + 0x10,
 	F17H_M01H_SVI + 0x14, 0x000598BC, 0x0005994C, F17H_M70H_CCD_TEMP(0),
 	F17H_M70H_CCD_TEMP(1), F17H_M70H_CCD_TEMP(2), F17H_M70H_CCD_TEMP(3),
@@ -279,7 +279,7 @@ static int zenpower_read(struct device *dev, enum hwmon_sensor_types type,
 			if (channel == 0)
 				return -EOPNOTSUPP;
 			channel -= 1;	// hwmon_in have different indexing, see note at zenpower_info
-							// fall through
+			fallthrough;
 		// Power / Current
 		case hwmon_curr:
 		case hwmon_power:
@@ -449,7 +449,9 @@ static int zenpower_read_labels(struct device *dev,
 
 static void kernel_smn_read(struct pci_dev *pdev, u16 node_id, u32 address, u32 *regval)
 {
-	amd_smn_read(node_id, address, regval);
+	// amd_smn_read is __must_check since 6.12; zero out on failure
+	if (amd_smn_read(node_id, address, regval))
+		*regval = 0;
 }
 
 // fallback method from k10temp
